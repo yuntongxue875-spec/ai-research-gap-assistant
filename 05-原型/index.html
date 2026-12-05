@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 研究缺口挖掘助手 · 交互原型 v0.2</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  body{background:#f5f7fa;color:#1f2937}
+  .wrap{max-width:1000px;margin:0 auto;padding:34px 20px 70px}
+  h1{font-size:23px;text-align:center;margin-bottom:6px}
+  .sub{text-align:center;color:#6b7280;font-size:13px;margin-bottom:24px}
+  .steps{display:flex;background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:18px}
+  .step{flex:1;text-align:center;color:#9ca3af;font-size:13px}
+  .step.on{color:#2563eb;font-weight:600}
+  .dot{width:26px;height:26px;line-height:26px;border-radius:50%;background:#e5e7eb;color:#9ca3af;margin:0 auto 6px;font-size:13px}
+  .step.on .dot{background:#2563eb;color:#fff}
+  .card{background:#fff;border-radius:10px;padding:26px;box-shadow:0 1px 3px rgba(0,0,0,.06);min-height:430px}
+  .page{display:none}.page.on{display:block}
+  .drop{border:2px dashed #d1d5db;border-radius:8px;padding:44px 20px;text-align:center;margin-bottom:14px}
+  .btn{padding:9px 20px;border:none;border-radius:6px;font-size:14px;cursor:pointer;display:inline-block}
+  .primary{background:#2563eb;color:#fff}
+  .primary:disabled{background:#c7d2fe;cursor:not-allowed}
+  .ghost{background:#f3f4f6;color:#374151}
+  .ghost:hover{background:#e5e7eb}
+  .tip{font-size:12px;color:#9ca3af;margin-top:10px;line-height:1.7}
+  .fitem{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid #f3f4f6;font-size:14px}
+  .fitem .sz{font-size:12px;color:#9ca3af;margin-left:8px}
+  .bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:16px 0}
+  .fill{height:100%;background:#2563eb;width:20%;transition:width .35s}
+  .stage{font-size:13px;color:#6b7280;text-align:center}
+  .tabs{display:flex;border-bottom:1px solid #e5e7eb;margin-bottom:16px}
+  .tab{padding:10px 18px;cursor:pointer;font-size:14px;color:#6b7280;border-bottom:2px solid transparent}
+  .tab.on{color:#2563eb;border-bottom-color:#2563eb;font-weight:600}
+  .gap{border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:12px}
+  .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+  .t-theory{background:#dbeafe;color:#1e40af}.t-method{background:#dcfce7;color:#166534}
+  .t-scene{background:#fef3c7;color:#92400e}.t-data{background:#f3e8ff;color:#6b21a8}
+  .gap h4{font-size:15px;line-height:1.55;margin-bottom:6px;font-weight:600}
+  .desc{font-size:13px;color:#6b7280;line-height:1.7}
+  .quote{font-size:13px;color:#374151;background:#f9fafb;border-left:3px solid #d1d5db;padding:9px 10px;margin-top:8px;line-height:1.7}
+  .meta{font-size:12px;color:#9ca3af;margin-top:8px}
+  .topic{border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px}
+  .topic h4{font-size:15px;line-height:1.5}
+  .evi{margin-top:10px;display:none}
+  .evi.on{display:block}
+  .evi .q{font-size:13px;line-height:1.7;background:#f9fafb;border-left:3px solid #2563eb;padding:9px 10px;margin-bottom:8px}
+  .foot{text-align:right;margin-top:18px}
+  .msg{font-size:13px;color:#b91c1c;margin-top:10px;min-height:18px}
+  .ok{color:#166534}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AI 研究缺口挖掘助手</h1>
+  <p class="sub">把一批文献，变成一份能开题的缺口清单 · 交互原型（结果区为示例文本，不含真实解析）</p>
+
+  <div class="steps">
+    <div class="step on" id="s1"><div class="dot">1</div>上传文献</div>
+    <div class="step" id="s2"><div class="dot">2</div>分析处理</div>
+    <div class="step" id="s3"><div class="dot">3</div>查看结果</div>
+  </div>
+
+  <div class="card page on" id="p1">
+    <h2 style="font-size:17px;margin-bottom:14px">上传你的文献</h2>
+    <div class="drop">
+      <p style="color:#4b5563;margin-bottom:12px">选择你自己电脑里的 PDF（可多选，建议 5-20 篇）</p>
+      <label class="btn primary">选择文件
+        <input type="file" id="picker" accept=".pdf" multiple hidden>
+      </label>
+      <p class="tip">原型只把选中的文件名列成清单，不解析正文；仅支持文本版 PDF，扫描件无法识别</p>
+    </div>
+    <div id="flist"></div>
+    <div class="foot">
+      <button class="btn ghost" id="clearBtn" onclick="clearAll()" disabled>清空清单</button>
+      <button class="btn primary" id="startBtn" disabled onclick="run()">开始分析</button>
+    </div>
+    <p class="msg" id="msg1"></p>
+  </div>
+
+  <div class="card page" id="p2">
+    <div style="text-align:center;padding:56px 20px">
+      <h3 style="font-size:17px;margin-bottom:10px">正在分析你的文献</h3>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <p class="stage" id="stage">正在解析 PDF 正文…</p>
+      <p class="tip" id="eta">已选 0 篇文献</p>
+      <p class="tip">解析 → 提取信号句 → 识别缺口 → 生成选题</p>
+    </div>
+  </div>
+
+  <div class="card page" id="p3">
+    <div class="tabs">
+      <div class="tab on" id="tabGap" onclick="tab('gap')">研究缺口 <span id="gapNum"></span></div>
+      <div class="tab" id="tabTopic" onclick="tab('topic')">选题推荐 <span id="topicNum"></span></div>
+    </div>
+
+    <div id="gapPane">
+      <div class="gap">
+        <span class="tag t-theory">理论缺口</span>
+        <h4>既有理论框架未覆盖新情境，机制解释力不足</h4>
+        <p class="desc">多数研究沿用传统理论模型，对平台化、智能化等新情境下的作用机制缺乏解释，结论外推受限。</p>
+        <div class="quote">代表表述：“既有研究主要关注技术的经济效应，普遍忽视了其对个体观念与技能的冲击。”</div>
+        <p class="meta">支撑文献：7 篇 · 命中 12 处</p>
+      </div>
+      <div class="gap">
+        <span class="tag t-method">方法缺口</span>
+        <h4>实证多为横截面设计，缺纵向追踪，因果方向难推定</h4>
+        <p class="desc">现有研究普遍采用单期截面数据，只能验证相关关系，无法刻画动态过程与因果方向。</p>
+        <div class="quote">代表表述：“现有研究多采用横截面数据，难以识别技术冲击的动态效应。”</div>
+        <p class="meta">支撑文献：5 篇 · 命中 9 处</p>
+      </div>
+      <div class="gap">
+        <span class="tag t-scene">场景缺口</span>
+        <h4>研究场景集中在制造业，新兴行业与区域覆盖不足</h4>
+        <p class="desc">样本多来自传统制造业与东部地区，对服务业、中小企业与县域场景的适用性缺少验证。</p>
+        <div class="quote">代表表述：“已有文献的讨论主要集中在行业和区域层面，缺乏直接的微观经验证据。”</div>
+        <p class="meta">支撑文献：9 篇 · 命中 10 处</p>
+      </div>
+      <div class="gap">
+        <span class="tag t-data">数据缺口</span>
+        <h4>缺少细粒度过程数据，机制路径存在黑箱</h4>
+        <p class="desc">研究多依赖结果型指标，缺少任务级、岗位级数据，中介机制难以识别。</p>
+        <div class="quote">代表表述：“现有研究通常设定劳动供给弹性为零，因此未能直接探讨其对劳动供给量的影响。”</div>
+        <p class="meta">支撑文献：3 篇 · 命中 4 处</p>
+      </div>
+    </div>
+
+    <div id="topicPane" style="display:none">
+      <div class="topic">
+        <h4>选题 1：既有理论在新情境下的适用边界与机制拓展研究</h4>
+        <p class="desc" style="margin-top:6px">对应缺口：理论缺口 · 切入角度：“既有研究主要关注技术的经济效应”</p>
+        <button class="btn ghost" style="margin-top:10px;font-size:12px" onclick="toggle(this)">查看原文证据</button>
+        <div class="evi">
+          <div class="q">“既有研究主要关注人工智能的经济社会效应，普遍忽视了其对个体观念的冲击。”<br><span class="meta">——《人工智能对女性性别角色观念的影响》（2026），第 2 页</span></div>
+          <div class="q">“与本文研究最相关的文献是关于 AI 对收入分配的影响，但现有研究存在两点可拓展空间：一是已有研究视角比较局限，大多关注宏观层面的劳资分配或区域收入差距。”<br><span class="meta">——《人工智能、技能剥离与企业收入差距》（2026），第 2 页</span></div>
+        </div>
+      </div>
+      <div class="topic">
+        <h4>选题 2：从横截面到纵向：关键变量的动态效应与因果识别研究</h4>
+        <p class="desc" style="margin-top:6px">对应缺口：方法缺口 · 切入角度：“现有研究多采用横截面数据”</p>
+        <button class="btn ghost" style="margin-top:10px;font-size:12px" onclick="toggle(this)">查看原文证据</button>
+        <div class="evi">
+          <div class="q">“现有研究多采用横截面数据，难以识别技术冲击的动态效应。”<br><span class="meta">——《工业机器人与结构性就业变化：职业和任务的视角》（2025），第 4 页</span></div>
+          <div class="q">“本文只包含了规模较大的上市公司，可能无法代表整个劳动力市场的需求变动。”<br><span class="meta">——《大语言模型对劳动力需求的影响》（2026），第 13 页</span></div>
+        </div>
+      </div>
+      <div class="topic">
+        <h4>选题 3：新兴场景下既有结论的适用性与可迁移性检验研究</h4>
+        <p class="desc" style="margin-top:6px">对应缺口：场景缺口 · 切入角度：“已有文献的讨论主要集中在行业和区域层面”</p>
+        <button class="btn ghost" style="margin-top:10px;font-size:12px" onclick="toggle(this)">查看原文证据</button>
+        <div class="evi">
+          <div class="q">“已有文献的讨论主要集中在行业和区域层面，缺乏直接的微观经验证据。”<br><span class="meta">——《工业机器人与结构性就业变化：职业和任务的视角》（2025），第 2 页</span></div>
+          <div class="q">“文献基本还局限于考察某种特定技术，或是笼统地讨论技术整体，缺少针对不同就业群体的细致比较。”<br><span class="meta">——《数字技术演进与就业的性别差异》（2023），第 2 页</span></div>
+        </div>
+      </div>
+      <div class="topic">
+        <h4>选题 4：基于细粒度过程数据的机制路径检验研究</h4>
+        <p class="desc" style="margin-top:6px">对应缺口：数据缺口 · 切入角度：“现有研究通常设定劳动供给弹性为零”</p>
+        <button class="btn ghost" style="margin-top:10px;font-size:12px" onclick="toggle(this)">查看原文证据</button>
+        <div class="evi">
+          <div class="q">“现有研究通常设定劳动供给弹性为零，因此未能直接探讨其对劳动供给量的影响。”<br><span class="meta">——《数据要素、生成式人工智能与居民就业》（2025），第 4 页</span></div>
+          <div class="q">“早期数据缺乏分析所需的关键变量，且时间较为久远。”<br><span class="meta">——《人工智能对女性性别角色观念的影响》（2026），第 10 页</span></div>
+        </div>
+      </div>
+      <p class="tip">提示：MVP 里每条选题的证据由程序从原文逐字截取并标注页码；原型阶段为固定示例。</p>
+    </div>
+
+    <div class="foot">
+      <button class="btn ghost" onclick="exportMd()">导出 Markdown</button>
+      <button class="btn ghost" onclick="backHome()">重新上传</button>
+    </div>
+    <p class="msg ok" id="msg2"></p>
+  </div>
+</div>
+
+<script>
+let files = [];
+const picker = document.getElementById('picker');
+const listBox = document.getElementById('flist');
+const startBtn = document.getElementById('startBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+picker.addEventListener('change', e => {
+  const msg = document.getElementById('msg1');
+  msg.textContent = '';
+  for (const f of e.target.files) {
+    if (!f.name.toLowerCase().endsWith('.pdf')) {
+      msg.textContent = '「' + f.name + '」不是 PDF，已跳过';
+      continue;
+    }
+    if (!files.some(x => x.name === f.name && x.size === f.size)) files.push(f);
+  }
+  e.target.value = '';
+  render();
+});
+
+function render(){
+  listBox.innerHTML = files.map((f,i) =>
+    `<div class="fitem"><span>${f.name}<span class="sz">${(f.size/1024/1024).toFixed(2)} MB</span></span>
+     <button class="btn ghost" style="font-size:12px;padding:4px 12px" onclick="del(${i})">删除</button></div>`
+  ).join('') + (files.length ? `<p class="meta">共 ${files.length} 篇，合计 ${(files.reduce((a,f)=>a+f.size,0)/1024/1024).toFixed(1)} MB</p>` : '');
+  startBtn.disabled = files.length === 0;
+  clearBtn.disabled = files.length === 0;
+}
+
+function del(i){ files.splice(i,1); render(); }
+function clearAll(){ files = []; render(); document.getElementById('msg1').textContent=''; }
+
+function showPage(id, stepId){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
+  document.getElementById(stepId).classList.add('on');
+}
+
+const STAGES = ['正在解析 PDF 正文…','正在提取局限与展望类信号句…','正在识别四类研究缺口…','正在生成选题并绑定证据…'];
+
+function run(){
+  const n = files.length;
+  document.getElementById('msg1').textContent = '';
+  document.getElementById('eta').textContent = `已选 ${n} 篇文献，预计用时 ${Math.max(1, Math.round(n*0.15))}-${Math.max(2, Math.round(n*0.3))} 分钟`;
+  showPage('p2','s2');
+  let i = 0;
+  document.getElementById('fill').style.width = '20%';
+  const timer = setInterval(() => {
+    i = Math.min(i + 1, STAGES.length - 1);
+    document.getElementById('stage').textContent = STAGES[i];
+    document.getElementById('fill').style.width = (25 + i * 20) + '%';
+  }, 800);
+  setTimeout(() => {
+    clearInterval(timer);
+    document.getElementById('fill').style.width = '100%';
+    document.getElementById('stage').textContent = '分析完成';
+    document.getElementById('gapNum').textContent = '(4)';
+    document.getElementById('topicNum').textContent = '(4)';
+    showPage('p3','s3');
+  }, 3600);
+}
+
+function tab(t){
+  document.getElementById('tabGap').classList.toggle('on', t === 'gap');
+  document.getElementById('tabTopic').classList.toggle('on', t === 'topic');
+  document.getElementById('gapPane').style.display = t === 'gap' ? 'block' : 'none';
+  document.getElementById('topicPane').style.display = t === 'topic' ? 'block' : 'none';
+}
+
+function toggle(btn){
+  const box = btn.nextElementSibling;
+  box.classList.toggle('on');
+  btn.textContent = box.classList.contains('on') ? '收起证据' : '查看原文证据';
+}
+
+function exportMd(){
+  const md = `# 研究缺口分析报告（原型示例）\n\n- 文献数：${files.length}\n\n## 一、研究缺口\n\n1. [理论缺口] 既有理论框架未覆盖新情境，机制解释力不足（支撑文献 7 篇）\n2. [方法缺口] 实证多为横截面设计，缺纵向追踪（支撑文献 5 篇）\n3. [场景缺口] 研究场景集中在制造业，新兴行业覆盖不足（支撑文献 9 篇）\n4. [数据缺口] 缺少细粒度过程数据，机制路径存在黑箱（支撑文献 3 篇）\n\n## 二、选题推荐\n\n- 选题 1：既有理论在新情境下的适用边界与机制拓展研究\n- 选题 2：从横截面到纵向：关键变量的动态效应与因果识别研究\n- 选题 3：新兴场景下既有结论的适用性与可迁移性检验研究\n- 选题 4：基于细粒度过程数据的机制路径检验研究\n`;
+  const blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '缺口分析报告_原型示例.md';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  document.getElementById('msg2').textContent = '已导出 Markdown（原型示例内容）';
+}
+
+function backHome(){
+  files = [];
+  render();
+  document.getElementById('msg1').textContent = '';
+  document.getElementById('msg2').textContent = '';
+  document.getElementById('gapNum').textContent = '';
+  document.getElementById('topicNum').textContent = '';
+  tab('gap');
+  document.querySelectorAll('.evi').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.topic .btn').forEach(b => b.textContent = '查看原文证据');
+  showPage('p1','s1');
+}
+</script>
+</body>
+</html>
