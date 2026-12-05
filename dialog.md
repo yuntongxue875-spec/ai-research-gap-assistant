@@ -36,3 +36,10 @@
 - **实测驱动的 5 处返工**：文本归一化；收紧缺口信号词；判类改为空白词就近归属；证据跨文献轮转；标题以文件名为准。对应版本 v1.1。
 - **文件变更**：`04-PRD.md` → `04-PRD（含所有版本）.md`（合并 v0.1/v0.2/v0.3 并保留快照）；新增 `06-MVP/开发计划与测试记录.md`；重写 `tests/report.md`、`验收清单.md`、`05-原型/原型试用记录表.md`、`06-MVP/README.md`、`03-竞品分析报告.md`、`01-需求确认清单.md`。
 - **回滚**：PRD 回滚到 `versions/04-PRD_v0.2_1205.md`；分析内核回滚见 CHANGELOG v1.0 → v1.1 条目。
+
+## 2026-12-05 | 发布记录（阶段六公网链接）
+- 发布账号：yuntongxue875-spec；仓库 `ai-research-gap-assistant`（public），一次提交推送全部交付物。
+- 仓库地址：https://github.com/yuntongxue875-spec/ai-research-gap-assistant
+- GitHub Pages（源 main /docs）原型在线：https://yuntongxue875-spec.github.io/ai-research-gap-assistant/
+- 授权方式：GitHub OAuth 设备流（scope repo）；令牌仅在使用时存在于环境变量，未写入任何交付文件。
+- 说明：仓库仅用于满足阶段六「临时公网链接」要求，项目内版本管理仍为文件快照（与 CLAUDE.md 第一条一致）。

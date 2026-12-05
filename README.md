@@ -4,7 +4,7 @@
 
 ## 在线体验
 
-- 原型在线（GitHub Pages）：`<PAGES_URL>`
+- 原型在线（GitHub Pages）：https://yuntongxue875-spec.github.io/ai-research-gap-assistant/
 
 ## 交付物导航（按讲义六阶段）
 

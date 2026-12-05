@@ -4,8 +4,8 @@
 
 ## 一、公网地址（临时，作业提交用）
 
-- **代码仓库**：`<REPO_URL>`
-- **原型在线体验（GitHub Pages）**：`<PAGES_URL>`
+- **代码仓库**：https://github.com/yuntongxue875-spec/ai-research-gap-assistant
+- **原型在线体验（GitHub Pages）**：https://yuntongxue875-spec.github.io/ai-research-gap-assistant/
 
 > 说明：仓库为公开仓库（public），作业评审可直接访问；内容是课程作业，仓库将在评审期后保留或自行删除。
 
